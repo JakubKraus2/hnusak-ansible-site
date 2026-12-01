@@ -1,0 +1,59 @@
+---
+- name: NFS server
+  hosts:
+    - dain
+    - rocky-nfs
+  become: true
+
+  tasks:
+    - name: Instalace NFS serveru
+      ansible.builtin.dnf:
+        name:
+          - nfs-utils
+        state: present
+
+    - name: Vytvoreni NFS adresare
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: "{{ nfs_export_owner }}"
+        group: "{{ nfs_export_group }}"
+        mode: "0775"
+
+    - name: Konfigurace NFS exportu
+      ansible.builtin.copy:
+        dest: /etc/exports.d/share.exports
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          {{ nfs_export_path }} *(rw,sync,no_subtree_check,insecure)
+      notify: Reload NFS exports
+
+    - name: Spusteni NFS serveru
+      ansible.builtin.service:
+        name: nfs-server
+        state: started
+        enabled: true
+
+    - name: Povoleni NFS ve firewallu
+      ansible.posix.firewalld:
+        zone: "{{ nfs_firewall_zone }}"
+        service: nfs
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Odebrani NFS z nespravne firewall zony
+      ansible.posix.firewalld:
+        zone: public
+        service: nfs
+        permanent: true
+        immediate: true
+        state: disabled
+      when: inventory_hostname == "dain"
+
+  handlers:
+    - name: Reload NFS exports
+      ansible.builtin.command:
+        cmd: exportfs -ra

@@ -5,3 +5,5 @@
 # For more information, see https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html
 
 dain ansible_host=dain.nti.tul.cz ansible_user=hnusak
+
+rocky-nfs ansible_host=127.0.0.1 ansible_port=2222 ansible_user=jakub

@@ -1,0 +1,10 @@
+---
+nfs_export_path: /srv/nfs/share
+nfs_export_owner: hnusak
+nfs_export_group: hnusak
+
+nfs_client_mount_path: /mnt/nfs/rocky
+nfs_server_address: 127.0.0.1
+nfs_mount_opts: defaults,_netdev,vers=4,proto=tcp,port=32049
+
+nfs_firewall_zone: home

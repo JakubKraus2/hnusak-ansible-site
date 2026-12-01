@@ -1,0 +1,26 @@
+---
+- name: NFS client
+  hosts:
+    - dain
+    - rocky-nfs
+  become: true
+
+  tasks:
+    - name: Instalace NFS klienta
+      ansible.builtin.dnf:
+        name:
+          - nfs-utils
+        state: present
+
+    - name: Vytvoreni mount adresare
+      ansible.builtin.file:
+        path: "{{ nfs_client_mount_path }}"
+        state: directory
+
+    - name: Pripojeni NFS adresare
+      ansible.posix.mount:
+        path: "{{ nfs_client_mount_path }}"
+        src: "{{ nfs_server_address }}:{{ nfs_export_path }}"
+        fstype: nfs
+        opts: "{{ nfs_mount_opts }}"
+        state: mounted

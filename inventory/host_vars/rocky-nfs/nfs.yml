@@ -1,0 +1,10 @@
+---
+nfs_export_path: /srv/nfs/share
+nfs_export_owner: jakub
+nfs_export_group: jakub
+
+nfs_client_mount_path: /mnt/nfs/dain
+nfs_server_address: dain.nti.tul.cz
+nfs_mount_opts: defaults,_netdev,vers=4,proto=tcp6
+
+nfs_firewall_zone: public
