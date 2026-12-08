@@ -1,0 +1,39 @@
+
+---
+- name: Install Docker and run webserver
+  hosts: dain
+  become: true
+
+  # Pouzijeme nasi roli pro instalaci Docker Engine
+  roles:
+    - docker
+
+  tasks:
+    # Vytvorime a spustime testovaci kontejner
+    - name: Run Docker webserver
+      community.docker.docker_container:
+        name: docker-hello
+        image: nginxdemos/hello
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "0.0.0.0:8080:80"
+          - "[::]:8080:80"
+
+    # Povolime pristup k webserveru pres port 8080
+    - name: Allow port 8080 in firewall
+      ansible.posix.firewalld:
+        zone: home
+        port: 8080/tcp
+        permanent: true
+        immediate: true
+        state: enabled
+
+    # Odstraneni drive pridaneho pravidla v zone public
+    - name: Remove port 8080 from public zone
+      ansible.posix.firewalld:
+        zone: public
+        port: 8080/tcp
+        permanent: true
+        immediate: true
+        state: disabled

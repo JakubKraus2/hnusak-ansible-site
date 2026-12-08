@@ -1,0 +1,54 @@
+
+---
+# Odstraneni balicku, ktere mohou kolidovat
+# s oficialni instalaci Docker Engine
+- name: Remove conflicting packages
+  ansible.builtin.dnf:
+    name:
+      - docker
+      - docker-client
+      - docker-client-latest
+      - docker-common
+      - docker-latest
+      - docker-latest-logrotate
+      - docker-logrotate
+      - docker-engine
+      - podman
+      - runc
+    state: absent
+
+# Instalace nastroju pro spravu DNF repozitaru
+- name: Install DNF plugins
+  ansible.builtin.dnf:
+    name: dnf-plugins-core
+    state: present
+
+# Pridani oficialniho repozitare Dockeru
+# URL mame definovane v vars/main.yml
+- name: Add Docker repository
+  ansible.builtin.get_url:
+    url: "{{ docker_repository_url }}"
+    dest: /etc/yum.repos.d/docker-ce.repo
+    owner: root
+    group: root
+    mode: "0644"
+
+# Instalace Docker Engine a jeho komponent
+# Seznam balicku je v defaults/main.yml
+- name: Install Docker Engine
+  ansible.builtin.dnf:
+    name: "{{ docker_packages }}"
+    state: present
+    update_cache: true
+  notify: Restart Docker
+
+# Zapnuti Dockeru a jeho automaticke spousteni
+- name: Enable and start Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: "{{ docker_enabled }}"
+    state: "{{ docker_state }}"
+
+# Provedeme cekajici handlery pred spustenim kontejneru
+- name: Apply Docker handlers
+  ansible.builtin.meta: flush_handlers

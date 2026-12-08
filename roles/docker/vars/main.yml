@@ -1,0 +1,4 @@
+
+---
+# Oficialni repozitar Docker Engine pro Rocky Linux
+docker_repository_url: "https://download.docker.com/linux/rocky/docker-ce.repo"

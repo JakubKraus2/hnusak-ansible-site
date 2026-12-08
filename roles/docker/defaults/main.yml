@@ -1,0 +1,15 @@
+
+---
+# Balicky potrebne pro instalaci Docker Engine
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Docker se automaticky spusti po startu systemu
+docker_enabled: true
+
+# Pozadovany stav Docker sluzby
+docker_state: started
